@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Colaborador - Vivienda</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>body { background-color: #f8f9fa; }</style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">🏢 Portal Colaboradores - Banco de Vivienda</a>
+            <a href="/" class="btn btn-sm btn-danger">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} shadow-sm">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="row">
+            <div class="col-md-5 mb-4">
+                <div class="card shadow border-info">
+                    <div class="card-header bg-info text-white fw-bold">
+                        Buscador de Clientes (DPI)
+                    </div>
+                    <div class="card-body">
+                        <form method="GET" class="d-flex mb-3">
+                            <input class="form-control me-2" type="search" name="buscar_dpi" placeholder="Ingrese DPI exacto..." required>
+                            <button class="btn btn-primary" type="submit">Buscar</button>
+                        </form>
+
+                        {% if error %}
+                            <div class="alert alert-danger p-2">{{ error }}</div>
+                        {% endif %}
+
+                        {% if cliente_buscado %}
+                            <div class="alert alert-success p-2 mb-2">
+                                <strong>Cliente:</strong> {{ cliente_buscado.nombres }} {{ cliente_buscado.apellidos }}
+                            </div>
+                            
+                            <h6 class="text-secondary mt-3">Cuentas:</h6>
+                            <ul class="list-group list-group-sm mb-3">
+                                {% for cuenta in cuentas %}
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        {{ cuenta.numero_cuenta }} 
+                                        <span class="text-success fw-bold">Q {{ cuenta.saldo }}</span>
+                                    </li>
+                                {% empty %}
+                                    <li class="list-group-item text-muted">Sin cuentas activas.</li>
+                                {% endfor %}
+                            </ul>
+
+                            <h6 class="text-secondary">Préstamos:</h6>
+                            <ul class="list-group list-group-sm">
+                                {% for prestamo in prestamos %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        ID #{{ prestamo.id_prestamo }}
+                                        <span class="badge bg-secondary">{{ prestamo.estado }}</span>
+                                    </li>
+                                {% empty %}
+                                    <li class="list-group-item text-muted">Sin préstamos registrados.</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7 mb-4">
+                <div class="card shadow border-warning">
+                    <div class="card-header bg-warning text-dark fw-bold">
+                        Bandeja de Préstamos Pendientes
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Solicitud</th>
+                                    <th>Cliente</th>
+                                    <th>Monto</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prestamo in prestamos_pendientes %}
+                                <tr>
+                                    <td class="ps-3"><strong>#{{ prestamo.id_prestamo }}</strong></td>
+                                    <td>{{ prestamo.id_cliente.nombres }}</td>
+                                    <td class="text-primary fw-bold">Q {{ prestamo.monto_total }}</td>
+                                    <td>
+                                        <a href="{% url 'gestionar_prestamo' prestamo.id_prestamo 'aceptar' %}" class="btn btn-sm btn-success">Aceptar</a>
+                                        <a href="{% url 'gestionar_prestamo' prestamo.id_prestamo 'rechazar' %}" class="btn btn-sm btn-danger">Rechazar</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No hay solicitudes pendientes.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
