@@ -70,17 +70,10 @@ TEMPLATES = [
 WSGI_APPLICATION = 'sistemabanco.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'banco_vivienda',         # El nombre de la BD
-        'USER': 'usuario_app_banco',      # El rol de seguridad que creamos
-        'PASSWORD': 'BancoSeguro2026*',   # La contraseña de ese rol
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
